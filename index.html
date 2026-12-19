@@ -1,727 +1,211 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    
-    <title>LuiCode</title>
-    <meta name="description" content="LuiCode: Centro inteligente de estudios. Organiza tus materias (ISO, FUHA, PAR, LENGUAJE), haz seguimiento de tu progreso y accede a tus recursos de Google Drive.">
-    <meta name="keywords" content="LuiCode, Luicode, mis estudios, ISO, FUHA, PAR, LENGUAJE, apuntes, ejercicios drive, organizador de estudios">
-    <meta name="robots" content="index, follow">
-    <meta name="google-site-verification" content="jsmdNzusviFUNBHo5vSFVipuDc_vGp_2Pnws0NDpIIo" />
-    
-    <!-- Inserta aquí tu etiqueta de verificación de Google si la tienes -->
-    <!-- <meta name="google-site-verification" content="TU_CODIGO_DE_VERIFICACION" /> -->
-
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;800;900&family=Playfair+Display:ital,wght@0,600;0,700;1,500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
-    <link rel="icon" type="image/png" href="logo.png">
-    
-    <!-- Carga de Tailwind CSS para maquetación ágil -->
-    <script src="https://cdn.tailwindcss.com"></script>
-    
-    <style>
-        :root {
-            --bg-color: #060913;
-            --card-bg: rgba(255, 255, 255, 0.03);
-            --card-border: rgba(255, 255, 255, 0.08);
-            --text-color: #f5f5f7;
-            --text-secondary: #9aa0a6;
-            --accent-color: #a4c2f4;
-            --accent-glow: rgba(164, 194, 244, 0.15);
-            
-            --serif-font: 'Cinzel', 'Playfair Display', Georgia, serif;
-            --sans-font: 'Plus Jakarta Sans', -apple-system, sans-serif;
-        }
-
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-            font-family: var(--sans-font);
-            -webkit-tap-highlight-color: transparent;
-        }
-
-        body {
-            background-color: var(--bg-color);
-            color: var(--text-color);
-            min-height: 100vh;
-            overflow-x: hidden;
-            position: relative;
-        }
-
-        .aurora {
-            position: absolute;
-            width: 600px;
-            height: 600px;
-            border-radius: 50%;
-            filter: blur(120px);
-            opacity: 0.08;
-            z-index: 0;
-            pointer-events: none;
-            animation: float 20s infinite ease-in-out alternate;
-        }
-        .aurora-1 {
-            background: #4a57a8;
-            top: -150px;
-            left: -150px;
-        }
-        .aurora-2 {
-            background: #1d7074;
-            bottom: -200px;
-            right: -150px;
-            animation-delay: -5s;
-        }
-        .aurora-3 {
-            background: #6411ad;
-            top: 40%;
-            left: 50%;
-            transform: translate(-50%, -50%);
-            animation-delay: -10s;
-        }
-
-        @keyframes float {
-            0% { transform: translate(0, 0) scale(1); }
-            100% { transform: translate(80px, 50px) scale(1.2); }
-        }
-
-        /* Estilos de Cristal de iOS (Glassmorphism) */
-        .glass-card {
-            background: var(--card-bg);
-            border: 1px solid var(--card-border);
-            backdrop-filter: blur(20px);
-            -webkit-backdrop-filter: blur(20px);
-            border-radius: 20px;
-            transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
-        }
-        .glass-card:hover {
-            border-color: rgba(255, 255, 255, 0.15);
-            box-shadow: 0 12px 40px rgba(0, 0, 0, 0.4);
-        }
-
-        /* Títulos Señoriales */
-        .royal-title {
-            font-family: var(--serif-font);
-            background: linear-gradient(180deg, #ffffff 20%, #a3a3a3 100%);
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
-        }
-
-        .category-header::after {
-            content: "▼";
-            font-size: 0.75rem;
-            color: var(--accent-color);
-            transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1);
-        }
-        .category-group.open .category-header::after {
-            transform: rotate(180deg);
-        }
-
-        .topics-content {
-            max-height: 0;
-            overflow: hidden;
-            transition: max-height 0.4s cubic-bezier(0.16, 1, 0.3, 1);
-        }
-
-        /* Ondas de agua de iOS (Ripple Effect) */
-        .water-drop {
-            position: absolute;
-            background: rgba(255, 255, 255, 0.12);
-            border-radius: 50%;
-            transform: translate(-50%, -50%) scale(0);
-            animation: liquid-ripple 0.8s cubic-bezier(0.1, 0.8, 0.3, 1) forwards;
-            pointer-events: none;
-            z-index: 10;
-        }
-
-        @keyframes liquid-ripple {
-            0% { width: 0px; height: 0px; opacity: 0.8; }
-            100% { width: 600px; height: 600px; opacity: 0; }
-        }
-
-        /* Casilla de verificación de progreso estilizada */
-        .custom-checkbox {
-            appearance: none;
-            width: 22px;
-            height: 22px;
-            border: 2px solid rgba(255, 255, 255, 0.3);
-            border-radius: 6px;
-            outline: none;
-            cursor: pointer;
-            position: relative;
-            transition: all 0.2s ease;
-        }
-        .custom-checkbox:checked {
-            background-color: #34c759;
-            border-color: #34c759;
-            box-shadow: 0 0 10px rgba(52, 199, 89, 0.4);
-        }
-        .custom-checkbox:checked::after {
-            content: "✓";
-            position: absolute;
-            color: white;
-            font-size: 14px;
-            font-weight: bold;
-            top: 50%;
-            left: 50%;
-            transform: translate(-50%, -50%);
-        }
-
-        /* Desdibujar elementos que no coinciden en la búsqueda */
-        .topic-hidden {
-            display: none !important;
-        }
-        .category-hidden {
-            display: none !important;
-        }
-    </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LuiCode · Portfolio ASIR</title>
+<meta name="claude:search" content="Página personal de un estudiante de Administración de Sistemas Informáticos en Red. Fondo oscuro verde azulado con un diagrama de red animado, habilidades y formación por cursos. Es una web de presentación para empresas, parecida a un CV online.">
+<meta name="description" content="LuiCode: portfolio de proyectos de Administración de Sistemas Informáticos en Red (ADSINRE / ASIR). Sistemas, redes y web.">
+<meta name="google-site-verification" content="jsmdNzusviFUNBHo5vSFVipuDc_vGp_2Pnws0NDpIIo" />
+<meta property="og:title" content="LuiCode · Portfolio ASIR">
+<meta property="og:description" content="Proyectos de sistemas, redes y web hechos durante 1º y 2º de ADSINRE.">
+<meta property="og:image" content="logo.png">
+<link rel="icon" type="image/png" href="logo.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#04161a;--bg2:#072227;--card:#0a2a30;--line:#14424a;--ink:#e8f6f4;--soft:#9fc4c0;--teal:#1fc8b4;--green:#46e38f;--hot:#ffd166}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Space Grotesk",Inter,sans-serif;line-height:1.08;margin:0}
+h2{font-size:clamp(30px,4.5vw,44px);margin-bottom:12px}
+a{color:inherit}
+.wrap{max-width:1240px;margin:0 auto;padding:0 20px}
+section{padding:88px 0}
+.lead{color:var(--soft);max-width:62ch;font-size:17px;margin:0 0 36px}
+.btn{display:inline-flex;align-items:center;gap:8px;min-height:46px;padding:0 20px;border-radius:12px;font-weight:600;text-decoration:none;border:1px solid var(--line);transition:transform .2s,background .2s}
+.btn:hover{transform:translateY(-2px)}
+.btn.main{background:var(--green);color:#03221a;border-color:var(--green)}
+a:focus-visible,button:focus-visible{outline:3px solid var(--hot);outline-offset:3px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+</style>
 </head>
-<body class="py-8 px-4 flex justify-center items-center">
+<body>
 
-    <!-- Auroras cósmicas del fondo -->
-    <div class="aurora aurora-1"></div>
-    <div class="aurora aurora-2"></div>
-    <div class="aurora aurora-3"></div>
+<style>
+nav{position:sticky;top:0;z-index:10;background:rgba(4,22,26,.82);backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+nav .wrap{display:flex;align-items:center;justify-content:space-between;height:64px;gap:16px}
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none;font:700 20px "Space Grotesk",sans-serif}
+.brand img{width:36px;height:36px;border-radius:10px;background:#eef4f3;object-fit:cover}
+nav ul{display:flex;gap:4px;list-style:none;margin:0;padding:0;overflow-x:auto}
+nav ul a{display:block;padding:10px 12px;border-radius:10px;text-decoration:none;color:var(--soft);font-size:15px;white-space:nowrap}
+nav ul a:hover{color:var(--ink);background:var(--card)}
+@media(max-width:480px){nav ul li:first-child{display:none}}
+</style>
+<nav>
+  <div class="wrap">
+    <a class="brand" href="#inicio"><img src="logo.png" alt="">LuiCode</a>
+    <ul>
+      <li><a href="#habilidades">Habilidades</a></li>
+      <li><a href="#formacion">Formación</a></li>
+    </ul>
+  </div>
+</nav>
 
-    <div class="w-full max-w-2xl relative z-10 flex flex-col gap-6">
-        
-        <!-- CABECERA PRINCIPAL Y LOGO SEÑORIAL -->
-        <header class="text-center flex flex-col items-center">
-            <div class="mb-4 transform hover:scale-105 transition-transform duration-500 cursor-pointer">
-                <svg class="mx-auto filter drop-shadow-[0_10px_20px_rgba(0,0,0,0.6)]" viewBox="0 0 200 200" width="130" height="130">
-                    <defs>
-                        <filter id="royalGlow" x="-25%" y="-25%" width="150%" height="150%">
-                            <feGaussianBlur stdDeviation="5" result="blur" />
-                            <feComposite in="SourceGraphic" in2="blur" operator="over" />
-                        </filter>
-                        <linearGradient id="royalS" x1="0%" y1="0%" x2="100%" y2="100%">
-                            <stop offset="0%" stop-color="#e2e8f0" />
-                            <stop offset="100%" stop-color="#94a3b8" />
-                        </linearGradient>
-                        <linearGradient id="royalP" x1="0%" y1="0%" x2="100%" y2="100%">
-                            <stop offset="0%" stop-color="#ffffff" />
-                            <stop offset="100%" stop-color="#cbd5e1" />
-                        </linearGradient>
-                        <linearGradient id="royalG" x1="0%" y1="0%" x2="100%" y2="100%">
-                            <stop offset="0%" stop-color="#94a3b8" />
-                            <stop offset="100%" stop-color="#475569" />
-                        </linearGradient>
-                        <linearGradient id="goldRing" x1="0%" y1="0%" x2="100%" y2="100%">
-                            <stop offset="0%" stop-color="rgba(255, 255, 255, 0.3)" />
-                            <stop offset="50%" stop-color="rgba(255, 255, 255, 0.05)" />
-                            <stop offset="100%" stop-color="rgba(255, 255, 255, 0.15)" />
-                        </linearGradient>
-                    </defs>
-                    <circle cx="100" cy="100" r="82" fill="rgba(255,255,255,0.01)" stroke="url(#goldRing)" stroke-width="1.5" />
-                    <circle cx="100" cy="100" r="74" fill="none" stroke="rgba(255, 255, 255, 0.03)" stroke-width="1" stroke-dasharray="8 6" />
-                    <g style="mix-blend-mode: screen;">
-                        <text x="36" y="122" font-family="'Cinzel', Georgia, serif" font-size="76" font-weight="900" fill="url(#royalS)" filter="url(#royalGlow)" opacity="0.9">S</text>
-                        <text x="76" y="122" font-family="'Cinzel', Georgia, serif" font-size="76" font-weight="900" fill="url(#royalP)" filter="url(#royalGlow)" opacity="1">P</text>
-                        <text x="114" y="122" font-family="'Cinzel', Georgia, serif" font-size="76" font-weight="900" fill="url(#royalG)" filter="url(#royalGlow)" opacity="0.9">G</text>
-                    </g>
-                </svg>
-            </div>
-            <h1 class="royal-title text-4xl sm:text-5xl font-extrabold tracking-widest mb-1">LUICODE</h1>
-            <p class="text-gray-400 text-sm sm:text-base tracking-wider max-w-md">Centro Inteligente de Recursos Académicos</p>
-        </header>
-
-        <!-- WIDGETS PANEL (GRID SUPERIOR) -->
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-            
-            <!-- Widget de Cuenta Atrás -->
-            <div class="glass-card p-4 flex flex-col justify-between relative">
-                <div class="flex justify-between items-start">
-                    <div>
-                        <span class="text-xs font-semibold text-sky-400 uppercase tracking-widest block mb-1">Próximos Exámenes</span>
-                        <h3 class="text-md font-bold text-white mb-2" id="countdown-label">Finales de Evaluación</h3>
-                    </div>
-                    <!-- Botón elegante de configuración de fecha -->
-                    <button id="toggle-date-picker" class="text-gray-400 hover:text-white transition-colors p-1 rounded-md" title="Configurar fecha del examen">
-                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"></path>
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path>
-                        </svg>
-                    </button>
-                </div>
-
-                <!-- Panel de configuración de fecha oculto por defecto -->
-                <div id="date-picker-container" class="hidden my-2 p-2 bg-black/40 border border-white/5 rounded-xl flex flex-col gap-2 transition-all">
-                    <label class="text-[10px] text-gray-400 uppercase tracking-wider font-semibold">Selecciona la Fecha y Hora:</label>
-                    <div class="flex gap-2">
-                        <input type="datetime-local" id="exam-date-input" class="bg-black/30 text-white border border-white/10 rounded-lg p-1.5 text-xs focus:outline-none focus:border-sky-500 flex-1">
-                        <button id="save-date-btn" class="bg-sky-500 hover:bg-sky-600 text-white font-bold text-[10px] px-3 py-1.5 rounded-lg transition-colors uppercase tracking-wider">Guardar</button>
-                    </div>
-                </div>
-
-                <div class="grid grid-cols-4 gap-2 text-center my-1 bg-black/20 p-2 rounded-xl">
-                    <div>
-                        <span id="days" class="text-xl font-bold text-white">00</span>
-                        <p class="text-[9px] text-gray-400 uppercase">Días</p>
-                    </div>
-                    <div>
-                        <span id="hours" class="text-xl font-bold text-white">00</span>
-                        <p class="text-[9px] text-gray-400 uppercase">Horas</p>
-                    </div>
-                    <div>
-                        <span id="minutes" class="text-xl font-bold text-white">00</span>
-                        <p class="text-[9px] text-gray-400 uppercase">Min</p>
-                    </div>
-                    <div>
-                        <span id="seconds" class="text-xl font-bold text-emerald-400">00</span>
-                        <p class="text-[9px] text-gray-400 uppercase">Seg</p>
-                    </div>
-                </div>
-                <span class="text-[10px] text-gray-500 text-center block mt-1">Mantén el enfoque en tus objetivos académicos.</span>
-            </div>
-
-            <!-- Widget de Notas Rápidas -->
-            <div class="glass-card p-4 flex flex-col justify-between">
-                <div>
-                    <span class="text-xs font-semibold text-purple-400 uppercase tracking-widest block mb-1">Recordatorio Rápido</span>
-                    <h3 class="text-md font-bold text-white mb-2">Tareas Pendientes</h3>
-                </div>
-                <textarea id="quick-notes" placeholder="Escribe aquí tareas, fechas clave o recordatorios urgentes... Se guardará solo." 
-                          class="w-full h-20 bg-black/20 rounded-xl p-2 text-xs text-gray-200 placeholder-gray-500 border border-white/5 focus:outline-none focus:border-purple-500/50 resize-none transition-colors"></textarea>
-            </div>
-        </div>
-
-        <!-- BARRA DE PROGRESO GLOBAL -->
-        <section class="glass-card p-4 flex flex-col gap-3">
-            <div class="flex justify-between items-center">
-                <div class="flex items-center gap-2">
-                    <span class="flex h-2.5 w-2.5 rounded-full bg-emerald-500"></span>
-                    <span class="text-xs font-semibold uppercase tracking-wider text-gray-300">Progreso de estudio</span>
-                </div>
-                <span id="progress-text" class="text-sm font-bold text-emerald-400">0% Completado</span>
-            </div>
-            <div class="w-full bg-black/30 rounded-full h-3 overflow-hidden border border-white/5">
-                <div id="progress-bar" class="bg-gradient-to-r from-emerald-500 to-teal-400 h-full rounded-full transition-all duration-500 ease-out" style="width: 0%"></div>
-            </div>
-        </section>
-
-        <!-- BUSCADOR INTELIGENTE -->
-        <section class="relative w-full">
-            <span class="absolute inset-y-0 left-4 flex items-center pointer-events-none text-gray-500 text-lg">🔍</span>
-            <input type="text" id="search-bar" placeholder="Buscar materias, temas o conceptos..." 
-                   class="w-full pl-11 pr-4 py-3.5 bg-white/[0.03] border border-white/10 rounded-2xl text-gray-200 placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-sky-500/30 focus:border-sky-500/50 transition-all text-sm backdrop-filter backdrop-blur-xl">
-        </section>
-
-        <!-- CONTENIDO PRINCIPAL: ACORDEÓN DE MATERIAS -->
-        <main class="flex flex-col gap-4" id="main-accordion">
-            
-            <!-- SECCIÓN ISO -->
-            <div class="category-group glass-card overflow-hidden" data-category="ISO">
-                <button class="category-header w-full flex items-center justify-between p-5 text-left font-bold text-base tracking-wider hover:bg-white/[0.01] transition-colors">
-                    <span class="flex items-center gap-3">
-                        ISO (Implantación de Sistemas Operativos)
-                    </span>
-                </button>
-                <div class="topics-content bg-black/20">
-                    <div class="p-4 flex flex-col gap-3">
-                        <!-- Tema 1 -->
-                        <div class="flex items-center justify-between bg-white/[0.02] border border-white/5 p-3.5 rounded-xl hover:border-white/10 transition-all topic-item">
-                            <div class="flex items-center gap-3 flex-1 min-w-0">
-                                <input type="checkbox" class="custom-checkbox progress-check" id="check-iso-t1">
-                                <a href="https://drive.google.com/your-iso-tema1" target="_blank" class="text-sm font-medium text-gray-300 hover:text-white truncate flex-1 block">
-                                    Tema 1: Software básico
-                                </a>
-                            </div>
-                            <span class="text-[10px] font-bold uppercase tracking-wider bg-sky-500/10 text-sky-300 border border-sky-500/20 px-2 py-1 rounded-md ml-2">Drive</span>
-                        </div>
-                        <!-- Tema 2 -->
-                        <div class="flex items-center justify-between bg-white/[0.02] border border-white/5 p-3.5 rounded-xl hover:border-white/10 transition-all topic-item">
-                            <div class="flex items-center gap-3 flex-1 min-w-0">
-                                <input type="checkbox" class="custom-checkbox progress-check" id="check-iso-t2">
-                                <a href="#" target="_blank" class="text-sm font-medium text-gray-300 hover:text-white truncate flex-1 block">
-                                    Tema 2: Administración de software de base
-                                </a>
-                            </div>
-                            <span class="text-[10px] font-bold uppercase tracking-wider bg-purple-500/10 text-purple-300 border border-purple-500/20 px-2 py-1 rounded-md ml-2">PDF</span>
-                        </div>
-                        <!-- Tema 3 -->
-                        <div class="flex items-center justify-between bg-white/[0.02] border border-white/5 p-3.5 rounded-xl hover:border-white/10 transition-all topic-item">
-                            <div class="flex items-center gap-3 flex-1 min-w-0">
-                                <input type="checkbox" class="custom-checkbox progress-check" id="check-iso-t3">
-                                <a href="#" target="_blank" class="text-sm font-medium text-gray-300 hover:text-white truncate flex-1 block">
-                                    Tema 3: Aseguramiento de la administración
-                                </a>
-                            </div>
-                            <span class="text-[10px] font-bold uppercase tracking-wider bg-emerald-500/10 text-emerald-300 border border-emerald-500/20 px-2 py-1 rounded-md ml-2">Práctica</span>
-                        </div>
-                    </div>
-                </div>
-            </div>
-
-            <!-- SECCIÓN FUHA -->
-            <div class="category-group glass-card overflow-hidden" data-category="FUHA">
-                <button class="category-header w-full flex items-center justify-between p-5 text-left font-bold text-base tracking-wider hover:bg-white/[0.01] transition-colors">
-                    <span class="flex items-center gap-3">
-                        FUHA (Fundamentos de Hardware)
-                    </span>
-                </button>
-                <div class="topics-content bg-black/20">
-                    <div class="p-4 flex flex-col gap-3">
-                        <!-- Tema 1 -->
-                        <div class="flex items-center justify-between bg-white/[0.02] border border-white/5 p-3.5 rounded-xl hover:border-white/10 transition-all topic-item">
-                            <div class="flex items-center gap-3 flex-1 min-w-0">
-                                <input type="checkbox" class="custom-checkbox progress-check" id="check-fuha-t1">
-                                <a href="#" target="_blank" class="text-sm font-medium text-gray-300 hover:text-white truncate flex-1 block">
-                                    Tema 1: Arquitectura y componentes básicos
-                                </a>
-                            </div>
-                            <span class="text-[10px] font-bold uppercase tracking-wider bg-sky-500/10 text-sky-300 border border-sky-500/20 px-2 py-1 rounded-md ml-2">Drive</span>
-                        </div>
-                        <!-- Tema 2 -->
-                        <div class="flex items-center justify-between bg-white/[0.02] border border-white/5 p-3.5 rounded-xl hover:border-white/10 transition-all topic-item">
-                            <div class="flex items-center gap-3 flex-1 min-w-0">
-                                <input type="checkbox" class="custom-checkbox progress-check" id="check-fuha-t2">
-                                <a href="#" target="_blank" class="text-sm font-medium text-gray-300 hover:text-white truncate flex-1 block">
-                                    Tema 2: Montaje, ensamblado y precauciones
-                                </a>
-                            </div>
-                            <span class="text-[10px] font-bold uppercase tracking-wider bg-amber-500/10 text-amber-300 border border-amber-500/20 px-2 py-1 rounded-md ml-2">Examen</span>
-                        </div>
-                        <!-- Tema 3 -->
-                        <div class="flex items-center justify-between bg-white/[0.02] border border-white/5 p-3.5 rounded-xl hover:border-white/10 transition-all topic-item">
-                            <div class="flex items-center gap-3 flex-1 min-w-0">
-                                <input type="checkbox" class="custom-checkbox progress-check" id="check-fuha-t3">
-                                <a href="#" target="_blank" class="text-sm font-medium text-gray-300 hover:text-white truncate flex-1 block">
-                                    Tema 3: Diagnóstico de averías y mantenimiento
-                                </a>
-                            </div>
-                            <span class="text-[10px] font-bold uppercase tracking-wider bg-emerald-500/10 text-emerald-300 border border-emerald-500/20 px-2 py-1 rounded-md ml-2">Práctica</span>
-                        </div>
-                    </div>
-                </div>
-            </div>
-
-            <!-- SECCIÓN PAR -->
-            <div class="category-group glass-card overflow-hidden" data-category="PAR">
-                <button class="category-header w-full flex items-center justify-between p-5 text-left font-bold text-base tracking-wider hover:bg-white/[0.01] transition-colors">
-                    <span class="flex items-center gap-3">
-                        PAR (Planificación y Adm. de Redes)
-                    </span>
-                </button>
-                <div class="topics-content bg-black/20">
-                    <div class="p-4 flex flex-col gap-3">
-                        <!-- Tema 1 -->
-                        <div class="flex items-center justify-between bg-white/[0.02] border border-white/5 p-3.5 rounded-xl hover:border-white/10 transition-all topic-item">
-                            <div class="flex items-center gap-3 flex-1 min-w-0">
-                                <input type="checkbox" class="custom-checkbox progress-check" id="check-par-t1">
-                                <a href="#" target="_blank" class="text-sm font-medium text-gray-300 hover:text-white truncate flex-1 block">
-                                    Tema 1: Planificación y diseño de redes locales
-                                </a>
-                            </div>
-                            <span class="text-[10px] font-bold uppercase tracking-wider bg-sky-500/10 text-sky-300 border border-sky-500/20 px-2 py-1 rounded-md ml-2">Drive</span>
-                        </div>
-                        <!-- Tema 2 -->
-                        <div class="flex items-center justify-between bg-white/[0.02] border border-white/5 p-3.5 rounded-xl hover:border-white/10 transition-all topic-item">
-                            <div class="flex items-center gap-3 flex-1 min-w-0">
-                                <input type="checkbox" class="custom-checkbox progress-check" id="check-par-t2">
-                                <a href="#" target="_blank" class="text-sm font-medium text-gray-300 hover:text-white truncate flex-1 block">
-                                    Tema 2: Direccionamiento IP v4/v6 y subredes
-                                </a>
-                            </div>
-                            <span class="text-[10px] font-bold uppercase tracking-wider bg-amber-500/10 text-amber-300 border border-amber-500/20 px-2 py-1 rounded-md ml-2">Examen</span>
-                        </div>
-                        <!-- Tema 3 -->
-                        <div class="flex items-center justify-between bg-white/[0.02] border border-white/5 p-3.5 rounded-xl hover:border-white/10 transition-all topic-item">
-                            <div class="flex items-center gap-3 flex-1 min-w-0">
-                                <input type="checkbox" class="custom-checkbox progress-check" id="check-par-t3">
-                                <a href="#" target="_blank" class="text-sm font-medium text-gray-300 hover:text-white truncate flex-1 block">
-                                    Tema 3: Configuración de switches y routers
-                                </a>
-                            </div>
-                            <span class="text-[10px] font-bold uppercase tracking-wider bg-purple-500/10 text-purple-300 border border-purple-500/20 px-2 py-1 rounded-md ml-2">PDF</span>
-                        </div>
-                    </div>
-                </div>
-            </div>
-
-            <!-- SECCIÓN LENGUAJE -->
-            <div class="category-group glass-card overflow-hidden" data-category="LENGUAJE">
-                <button class="category-header w-full flex items-center justify-between p-5 text-left font-bold text-base tracking-wider hover:bg-white/[0.01] transition-colors">
-                    <span class="flex items-center gap-3">
-                        LENGUAJE (Lenguajes de Marcas)
-                    </span>
-                </button>
-                <div class="topics-content bg-black/20">
-                    <div class="p-4 flex flex-col gap-3">
-                        <!-- Tema 1 -->
-                        <div class="flex items-center justify-between bg-white/[0.02] border border-white/5 p-3.5 rounded-xl hover:border-white/10 transition-all topic-item">
-                            <div class="flex items-center gap-3 flex-1 min-w-0">
-                                <input type="checkbox" class="custom-checkbox progress-check" id="check-lenguaje-t1">
-                                <a href="#" target="_blank" class="text-sm font-medium text-gray-300 hover:text-white truncate flex-1 block">
-                                    Tema 1: Introducción a lenguajes de marcas
-                                </a>
-                            </div>
-                            <span class="text-[10px] font-bold uppercase tracking-wider bg-sky-500/10 text-sky-300 border border-sky-500/20 px-2 py-1 rounded-md ml-2">Drive</span>
-                        </div>
-                        <!-- Tema 2 -->
-                        <div class="flex items-center justify-between bg-white/[0.02] border border-white/5 p-3.5 rounded-xl hover:border-white/10 transition-all topic-item">
-                            <div class="flex items-center gap-3 flex-1 min-w-0">
-                                <input type="checkbox" class="custom-checkbox progress-check" id="check-lenguaje-t2">
-                                <a href="#" target="_blank" class="text-sm font-medium text-gray-300 hover:text-white truncate flex-1 block">
-                                    Tema 2: HTML5 estructural y diseño con CSS3
-                                </a>
-                            </div>
-                            <span class="text-[10px] font-bold uppercase tracking-wider bg-emerald-500/10 text-emerald-300 border border-emerald-500/20 px-2 py-1 rounded-md ml-2">Práctica</span>
-                        </div>
-                        <!-- Tema 3 -->
-                        <div class="flex items-center justify-between bg-white/[0.02] border border-white/5 p-3.5 rounded-xl hover:border-white/10 transition-all topic-item">
-                            <div class="flex items-center gap-3 flex-1 min-w-0">
-                                <input type="checkbox" class="custom-checkbox progress-check" id="check-lenguaje-t3">
-                                <a href="#" target="_blank" class="text-sm font-medium text-gray-300 hover:text-white truncate flex-1 block">
-                                    Tema 3: Almacenamiento y validación XML/XSD
-                                </a>
-                            </div>
-                            <span class="text-[10px] font-bold uppercase tracking-wider bg-purple-500/10 text-purple-300 border border-purple-500/20 px-2 py-1 rounded-md ml-2">PDF</span>
-                        </div>
-                    </div>
-                </div>
-            </div>
-
-        </main>
-
-        <!-- WIDGET DE CITA MOTIVACIONAL -->
-        <section class="glass-card p-4 text-center italic text-xs text-gray-400 border border-white/5 relative overflow-hidden">
-            <span class="absolute top-1 left-2 text-3xl opacity-10 font-serif text-white">“</span>
-            <p id="quote-box" class="px-4">El esfuerzo de hoy es el éxito del mañana. Sigue sumando pequeños progresos.</p>
-            <span class="absolute bottom-1 right-2 text-3xl opacity-10 font-serif text-white">”</span>
-        </section>
-
-        <!-- PIE DE PÁGINA -->
-        <footer class="text-center mt-4">
-            <p class="text-[10px] tracking-widest text-gray-500 uppercase">© 2026 - Creado con GitHub Pages & LuiCode</p>
-        </footer>
+<style>
+#inicio{padding:56px 0 72px;background:radial-gradient(900px 500px at 85% 30%,rgba(31,200,180,.18),transparent 70%),radial-gradient(700px 400px at 0% 100%,rgba(70,227,143,.10),transparent 70%)}
+.hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:40px;align-items:center}
+.tag{display:inline-block;padding:6px 12px;border-radius:99px;background:rgba(70,227,143,.12);color:var(--green);font-size:14px;font-weight:600;margin-bottom:20px}
+.hero h1{font-size:clamp(38px,6vw,64px);margin-bottom:20px}
+.hero h1 span{color:var(--teal)}
+.hero p{color:var(--soft);font-size:18px;max-width:52ch;margin:0 0 28px}
+.cta{display:flex;flex-wrap:wrap;gap:12px}
+.stats{display:flex;flex-wrap:wrap;gap:28px;margin-top:40px;padding-top:24px;border-top:1px solid var(--line)}
+.stats b{display:block;font:700 30px "Space Grotesk",sans-serif;color:var(--ink)}
+.stats span{color:var(--soft);font-size:14px}
+.net{width:100%;height:auto;display:block}
+.net .lnk{stroke:#1d5a62;stroke-width:2}
+.net .box{fill:var(--card);stroke:var(--teal);stroke-width:1.5}
+.net text{fill:var(--soft);font:500 13px Inter,sans-serif}
+.net .ic{fill:none;stroke:var(--teal);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.net .pk{fill:var(--green)}
+.net .pk2{fill:var(--hot)}
+.blink{animation:bl 2s infinite}
+@keyframes bl{50%{opacity:.25}}
+@media(max-width:880px){.hero{grid-template-columns:1fr}.net{max-width:560px;margin:0 auto}}
+</style>
+<header id="inicio">
+  <div class="wrap hero">
+    <div>
+      <span class="tag">Estudiante de 2º de ADSINRE · ASIR</span>
+      <h1>Sistemas, redes y web que <span>funcionan</span>.</h1>
+      <p>Soy Lui y estudio Administración de Sistemas Informáticos en Red. Aquí reúno los proyectos que hice en 1º y 2º, explicados para que cualquier empresa vea cómo trabajo y para que otros estudiantes puedan aprender con ellos.</p>
+      <div class="cta">
+        <a class="btn main" href="#formacion">Ver formación</a>
+        <a class="btn" href="https://github.com/Pousa34" target="_blank" rel="noopener">GitHub</a>
+      </div>
+      <div class="stats">
+        <div><b>2</b><span>cursos de ASIR</span></div>
+        <div><b id="nmods"></b><span>módulos cursados</span></div>
+      </div>
     </div>
 
-    <!-- CÓDIGO LÓGICO DE INTERACCIÓN (JAVASCRIPT) -->
-    <script>
-        // --- 1. LÓGICA DE ACORDEONES DESPLEGABLES ---
-        document.querySelectorAll('.category-header').forEach(header => {
-            header.addEventListener('click', function(e) {
-                // Previene desplegar si se hace clic accidentalmente sobre un ripple interno
-                if (e.target.closest('.water-drop')) return;
+    <svg class="net" viewBox="0 0 560 440" role="img" aria-label="Diagrama de una red: Internet, router, switch, servidor Linux, servidor web, base de datos y equipos cliente">
+      <path id="p1" class="lnk" d="M280 60 V150"/>
+      <path id="p2" class="lnk" d="M280 190 V250"/>
+      <path id="p3" class="lnk" d="M280 290 L90 360"/>
+      <path id="p4" class="lnk" d="M280 290 L220 360"/>
+      <path id="p5" class="lnk" d="M280 290 L345 360"/>
+      <path id="p6" class="lnk" d="M280 290 L470 360"/>
+      <!-- Internet -->
+      <g transform="translate(230 20)"><rect class="box" width="100" height="40" rx="20"/><text x="50" y="25" text-anchor="middle">Internet</text></g>
+      <!-- Router -->
+      <g transform="translate(215 150)"><rect class="box" width="130" height="40" rx="10"/><circle cx="20" cy="20" r="5" fill="#46e38f" class="blink"/><text x="72" y="25" text-anchor="middle">Router · NAT</text></g>
+      <!-- Switch -->
+      <g transform="translate(200 250)"><rect class="box" width="160" height="40" rx="10"/><g fill="#1fc8b4"><rect x="16" y="24" width="10" height="6"/><rect x="32" y="24" width="10" height="6"/><rect x="48" y="24" width="10" height="6"/><rect x="64" y="24" width="10" height="6"/></g><text x="118" y="25" text-anchor="middle">Switch</text></g>
+      <!-- Nodos -->
+      <g transform="translate(40 360)"><rect class="box" width="100" height="64" rx="10"/><path class="ic" d="M34 12h32v18H34zM44 36h12"/><text x="50" y="54" text-anchor="middle">Cliente</text></g>
+      <g transform="translate(170 360)"><rect class="box" width="100" height="64" rx="10"/><path class="ic" d="M38 10h24v8H38zM38 22h24v8H38z"/><text x="50" y="54" text-anchor="middle">Linux</text></g>
+      <g transform="translate(295 360)"><rect class="box" width="100" height="64" rx="10"/><path class="ic" d="M36 20a14 14 0 1 0 28 0a14 14 0 1 0-28 0M36 20h28M50 6c-6 8-6 20 0 28c6-8 6-20 0-28"/><text x="50" y="54" text-anchor="middle">Web</text></g>
+      <g transform="translate(420 360)"><rect class="box" width="100" height="64" rx="10"/><path class="ic" d="M38 10c0-4 24-4 24 0v20c0 4-24 4-24 0zM38 10c0 4 24 4 24 0M38 20c0 4 24 4 24 0"/><text x="50" y="54" text-anchor="middle">Base de datos</text></g>
+      <!-- Paquetes -->
+      <circle r="5" class="pk"><animateMotion dur="2.4s" repeatCount="indefinite"><mpath href="#p1"/></animateMotion></circle>
+      <circle r="5" class="pk2"><animateMotion dur="1.8s" repeatCount="indefinite" keyPoints="1;0" keyTimes="0;1" calcMode="linear"><mpath href="#p2"/></animateMotion></circle>
+      <circle r="5" class="pk"><animateMotion dur="2.2s" repeatCount="indefinite"><mpath href="#p3"/></animateMotion></circle>
+      <circle r="5" class="pk"><animateMotion dur="2.8s" begin=".6s" repeatCount="indefinite"><mpath href="#p5"/></animateMotion></circle>
+      <circle r="5" class="pk2"><animateMotion dur="2s" begin="1s" repeatCount="indefinite" keyPoints="1;0" keyTimes="0;1" calcMode="linear"><mpath href="#p6"/></animateMotion></circle>
+      <circle r="5" class="pk"><animateMotion dur="2.6s" begin=".3s" repeatCount="indefinite"><mpath href="#p4"/></animateMotion></circle>
+    </svg>
+  </div>
+</header>
 
-                const group = this.parentElement;
-                const content = group.querySelector('.topics-content');
-                const isOpen = group.classList.contains('open');
+<style>
+.skills{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:20px}
+.sk{padding:24px;border-radius:18px;border:1px solid var(--line);background:linear-gradient(160deg,var(--card),var(--bg))}
+.sk h3{font-size:20px;margin-bottom:14px;color:var(--teal)}
+.sk ul{margin:0;padding:0;list-style:none;display:grid;gap:8px}
+.sk li{padding-left:20px;position:relative;color:var(--soft)}
+.sk li::before{content:"";position:absolute;left:0;top:.62em;width:8px;height:8px;border-radius:2px;background:var(--green)}
+</style>
+<section id="habilidades">
+  <div class="wrap">
+    <h2>Lo que sé hacer</h2>
+    <p class="lead">Competencias trabajadas en los módulos del ciclo y puestas en práctica en mis proyectos.</p>
+    <div class="skills" id="skills"></div>
+  </div>
+</section>
 
-                // Cerrar las otras materias para mantener la elegancia limpia
-                document.querySelectorAll('.category-group').forEach(otherGroup => {
-                    if (otherGroup !== group && otherGroup.classList.contains('open')) {
-                        otherGroup.classList.remove('open');
-                        otherGroup.querySelector('.topics-content').style.maxHeight = null;
-                    }
-                });
+<style>
+#formacion{background:var(--bg2)}
+.years{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px}
+.yr{border-radius:20px;padding:28px;background:var(--card);border:1px solid var(--line)}
+.yr header{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin-bottom:18px}
+.yr h3{font-size:26px}
+.st{font-size:14px;font-weight:600;padding:4px 12px;border-radius:99px}
+.st.ok{background:rgba(70,227,143,.15);color:var(--green)}
+.st.now{background:rgba(255,209,102,.15);color:var(--hot)}
+.mods{list-style:none;margin:0;padding:0}
+.mods li{display:flex;gap:14px;padding:12px 0;border-top:1px solid var(--line)}
+.mods li b{flex:none;width:58px;font:700 14px "Space Grotesk",sans-serif;color:var(--teal)}
+.mods li span{color:var(--soft)}
+@media(max-width:800px){.years{grid-template-columns:1fr}}
+</style>
+<section id="formacion">
+  <div class="wrap">
+    <h2>Formación</h2>
+    <p class="lead">Ciclo Superior de Administración de Sistemas Informáticos en Red (ADSINRE).</p>
+    <div class="years" id="years"></div>
+  </div>
+</section>
 
-                // Alternar el estado actual
-                if (isOpen) {
-                    group.classList.remove('open');
-                    content.style.maxHeight = null;
-                } else {
-                    group.classList.add('open');
-                    content.style.maxHeight = content.scrollHeight + "px";
-                }
-            });
-        });
+<style>
+footer{border-top:1px solid var(--line);padding:28px 0;color:var(--soft);font-size:14px}
+footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px}
+</style>
+<footer><div class="wrap"><span>© <span id="yr"></span> LuiCode</span><span>Hecho a mano con HTML, CSS y JavaScript · Publicado en GitHub Pages</span></div></footer>
 
-        // --- 2. EFECTO GOTA DE AGUA DE IPHONE (LIQUID RIPPLE) ---
-        document.querySelectorAll('.category-header, .topic-item, .glass-card').forEach(element => {
-            element.addEventListener('click', function(e) {
-                // No aplicar el efecto al marcar directamente un checkbox para evitar rebotes visuales
-                if (e.target.type === 'checkbox') return;
+<script>
+{
+// ====== EDITA AQUÍ TUS DATOS ======
+const habilidades = [
+  { area: "Sistemas operativos", items: ["Instalación y administración de Windows y Linux", "Usuarios, permisos y software de base", "Scripts de automatización"] },
+  { area: "Redes", items: ["Direccionamiento IP y subredes", "Configuración de routers y switches", "Servicios de red: DHCP, DNS, web"] },
+  { area: "Hardware", items: ["Montaje y diagnóstico de equipos", "Componentes y periféricos", "Mantenimiento preventivo"] },
+  { area: "Web y datos", items: ["HTML, CSS y JavaScript", "Markdown, XML y JSON", "Bases de datos y SQL"] },
+];
 
-                const rect = this.getBoundingClientRect();
-                const x = e.clientX - rect.left;
-                const y = e.clientY - rect.top;
+const cursos = [
+  { n: "1º curso", estado: "Completado", ok: true, mods: [
+    ["ISO", "Implantación de sistemas operativos"],
+    ["PAR", "Planificación y administración de redes"],
+    ["FUHA", "Fundamentos de hardware"],
+    ["LMSXI", "Lenguajes de marcas y sistemas de gestión de información"],
+    ["XBD", "Gestión de bases de datos"],
+  ]},
+  { n: "2º curso", estado: "En curso", ok: false, mods: [
+    ["ASO", "Administración de sistemas operativos"],
+    ["SRI", "Servicios de red e Internet"],
+    ["IAW", "Implantación de aplicaciones web"],
+    ["ASXBD", "Administración de sistemas gestores de bases de datos"],
+    ["SAD", "Seguridad y alta disponibilidad"],
+  ]},
+];
+// ====== FIN DE TUS DATOS ======
 
-                const drop = document.createElement('span');
-                drop.classList.add('water-drop');
-                drop.style.left = `${x}px`;
-                drop.style.top = `${y}px`;
+const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const $ = id => document.getElementById(id);
 
-                this.appendChild(drop);
+$("skills").innerHTML = habilidades.map(h => `<div class="sk"><h3>${esc(h.area)}</h3><ul>${h.items.map(i => `<li>${esc(i)}</li>`).join("")}</ul></div>`).join("");
 
-                setTimeout(() => {
-                    drop.remove();
-                }, 800);
-            });
-        });
+$("years").innerHTML = cursos.map(c => `
+  <div class="yr"><header><h3>${esc(c.n)}</h3><span class="st ${c.ok ? "ok" : "now"}">${esc(c.estado)}</span></header>
+  <ul class="mods">${c.mods.map(([s, n]) => `<li><b>${esc(s)}</b><span>${esc(n)}</span></li>`).join("")}</ul></div>`).join("");
 
-        // --- 3. SEGUIMIENTO DE PROGRESO (LOCAL STORAGE) ---
-        const checkboxes = document.querySelectorAll('.progress-check');
-        const progressBar = document.getElementById('progress-bar');
-        const progressText = document.getElementById('progress-text');
-
-        function updateProgress() {
-            const total = checkboxes.length;
-            let checkedCount = 0;
-
-            checkboxes.forEach(chk => {
-                if (chk.checked) {
-                    checkedCount++;
-                    localStorage.setItem(chk.id, 'true');
-                } else {
-                    localStorage.removeItem(chk.id);
-                }
-            });
-
-            const percentage = total > 0 ? Math.round((checkedCount / total) * 100) : 0;
-            progressBar.style.width = `${percentage}%`;
-            progressText.innerText = `${percentage}% Completado`;
-
-            // Efecto de color al completarse al 100%
-            if (percentage === 100) {
-                progressText.classList.replace('text-emerald-400', 'text-yellow-400');
-                progressBar.classList.replace('from-emerald-500', 'from-yellow-400');
-            } else {
-                progressText.classList.add('text-emerald-400');
-                progressBar.classList.add('from-emerald-500');
-            }
-        }
-
-        // Cargar progreso del almacenamiento del navegador
-        checkboxes.forEach(chk => {
-            if (localStorage.getItem(chk.id) === 'true') {
-                chk.checked = true;
-            }
-            chk.addEventListener('change', updateProgress);
-        });
-
-        // Inicializar barra de progreso al cargar
-        updateProgress();
-
-        // --- 4. BUSCADOR INTELIGENTE EN TIEMPO REAL ---
-        const searchBar = document.getElementById('search-bar');
-        searchBar.addEventListener('input', function() {
-            const query = this.value.toLowerCase().trim();
-
-            document.querySelectorAll('.category-group').forEach(group => {
-                const categoryName = group.getAttribute('data-category').toLowerCase();
-                const topics = group.querySelectorAll('.topic-item');
-                let matchesInCategory = false;
-
-                topics.forEach(topic => {
-                    const topicText = topic.querySelector('a').innerText.toLowerCase();
-                    if (topicText.includes(query) || categoryName.includes(query)) {
-                        topic.classList.remove('topic-hidden');
-                        matchesInCategory = true;
-                    } else {
-                        topic.classList.add('topic-hidden');
-                    }
-                });
-
-                // Si hay coincidencias o la barra de búsqueda está vacía, mostramos la categoría
-                if (matchesInCategory || query === '') {
-                    group.classList.remove('category-hidden');
-                    // Forzar abrir la categoría si hay una búsqueda activa para ver los resultados directos
-                    if (query !== '') {
-                        group.classList.add('open');
-                        const content = group.querySelector('.topics-content');
-                        content.style.maxHeight = content.scrollHeight + "px";
-                    }
-                } else {
-                    group.classList.add('category-hidden');
-                }
-            });
-        });
-
-        // --- 5. BLOC DE NOTAS RÁPIDAS (PERSISTENCIA LOCAL) ---
-        const notesArea = document.getElementById('quick-notes');
-        notesArea.value = localStorage.getItem('luicode_notes') || '';
-        notesArea.addEventListener('input', function() {
-            localStorage.setItem('luicode_notes', this.value);
-        });
-
-        // --- 6. TEMPORIZADOR DE CUENTA ATRÁS ACADÉMICO ---
-        // Fecha por defecto inicial si no hay ninguna guardada en local
-        const defaultExamDate = new Date("December 20, 2026 09:00:00").getTime();
-        let targetExamDate = localStorage.getItem('luicode_exam_date') 
-            ? parseInt(localStorage.getItem('luicode_exam_date'), 10) 
-            : defaultExamDate;
-
-        // Referencias de elementos del selector de fecha
-        const toggleDatePickerBtn = document.getElementById('toggle-date-picker');
-        const datePickerContainer = document.getElementById('date-picker-container');
-        const examDateInput = document.getElementById('exam-date-input');
-        const saveDateBtn = document.getElementById('save-date-btn');
-
-        // Poner la fecha actual en el selector de fecha para facilidad de uso
-        function formatDateTimeLocal(timestamp) {
-            const date = new Date(timestamp);
-            const year = date.getFullYear();
-            const month = String(date.getMonth() + 1).padStart(2, '0');
-            const day = String(date.getDate()).padStart(2, '0');
-            const hours = String(date.getHours()).padStart(2, '0');
-            const minutes = String(date.getMinutes()).padStart(2, '0');
-            return `${year}-${month}-${day}T${hours}:${minutes}`;
-        }
-        
-        examDateInput.value = formatDateTimeLocal(targetExamDate);
-
-        // Mostrar/Ocultar el panel del calendario
-        toggleDatePickerBtn.addEventListener('click', (e) => {
-            e.stopPropagation(); // Prevenir interferencias de clicks
-            datePickerContainer.classList.toggle('hidden');
-        });
-
-        // Guardar la nueva fecha y recargar el contador
-        saveDateBtn.addEventListener('click', (e) => {
-            e.stopPropagation();
-            const userDateStr = examDateInput.value;
-            if (userDateStr) {
-                const newTimestamp = new Date(userDateStr).getTime();
-                if (!isNaN(newTimestamp)) {
-                    targetExamDate = newTimestamp;
-                    localStorage.setItem('luicode_exam_date', newTimestamp.toString());
-                    datePickerContainer.classList.add('hidden');
-                    updateCountdown();
-                }
-            }
-        });
-
-        function updateCountdown() {
-            const now = new Date().getTime();
-            const difference = targetExamDate - now;
-
-            if (difference < 0) {
-                document.getElementById('days').innerText = "00";
-                document.getElementById('hours').innerText = "00";
-                document.getElementById('minutes').innerText = "00";
-                document.getElementById('seconds').innerText = "00";
-                document.getElementById('countdown-label').innerText = "¡Temporada de Exámenes!";
-                return;
-            } else {
-                document.getElementById('countdown-label').innerText = "Finales de Evaluación";
-            }
-
-            const d = Math.floor(difference / (1000 * 60 * 60 * 24));
-            const h = Math.floor((difference % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
-            const m = Math.floor((difference % (1000 * 60 * 60)) / (1000 * 60));
-            const s = Math.floor((difference % (1000 * 60)) / 1000);
-
-            document.getElementById('days').innerText = d < 10 ? "0" + d : d;
-            document.getElementById('hours').innerText = h < 10 ? "0" + h : h;
-            document.getElementById('minutes').innerText = m < 10 ? "0" + m : m;
-            document.getElementById('seconds').innerText = s < 10 ? "0" + s : s;
-        }
-
-        setInterval(updateCountdown, 1000);
-        updateCountdown();
-
-        // --- 7. FRASES MOTIVACIONALES ROTATIVAS ---
-        const quotes = [
-            "El esfuerzo de hoy es el éxito del mañana. Sigue sumando pequeños progresos.",
-            "La constancia es la clave del dominio de la tecnología. ¡Tú puedes con ISO!",
-            "Las redes se construyen cable a cable, y tu aprendizaje tema a tema. ¡Vamos con PAR!",
-            "Un programador excelente es solo un estudiante que nunca se rindió.",
-            "El conocimiento es poder. Invierte en ti mismo todos los días."
-        ];
-        // Selecciona una frase aleatoria cada vez que se recarga la web
-        document.getElementById('quote-box').innerText = quotes[Math.floor(Math.random() * quotes.length)];
-    </script>
+$("nmods").textContent = cursos.reduce((a, c) => a + c.mods.length, 0);
+$("yr").textContent = new Date().getFullYear();
+}
+</script>
 </body>
 </html>
