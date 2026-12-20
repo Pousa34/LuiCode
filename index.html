@@ -47,13 +47,14 @@ nav .wrap{display:flex;align-items:center;justify-content:space-between;height:6
 nav ul{display:flex;gap:4px;list-style:none;margin:0;padding:0;overflow-x:auto}
 nav ul a{display:block;padding:10px 12px;border-radius:10px;text-decoration:none;color:var(--soft);font-size:15px;white-space:nowrap}
 nav ul a:hover{color:var(--ink);background:var(--card)}
-@media(max-width:480px){nav ul li:first-child{display:none}}
+@media(max-width:560px){nav ul li:nth-child(2){display:none}}
 </style>
 <nav>
   <div class="wrap">
     <a class="brand" href="#inicio"><img src="logo.png" alt="">LuiCode</a>
     <ul>
       <li><a href="#habilidades">Habilidades</a></li>
+      <li><a href="#ejercicios">Ejercicios</a></li>
       <li><a href="#formacion">Formación</a></li>
     </ul>
   </div>
@@ -86,9 +87,9 @@ nav ul a:hover{color:var(--ink);background:var(--card)}
     <div>
       <span class="tag">Estudiante de 2º de ADSINRE · ASIR</span>
       <h1>Sistemas, redes y web que <span>funcionan</span>.</h1>
-      <p>Soy Lui y estudio Administración de Sistemas Informáticos en Red. Aquí reúno los proyectos que hice en 1º y 2º, explicados para que cualquier empresa vea cómo trabajo y para que otros estudiantes puedan aprender con ellos.</p>
+      <p>Soy Lui y estudio Administración de Sistemas Informáticos en Red. Aquí reúno las prácticas que hice en 1º y 2º, para que cualquier empresa vea cómo trabajo y para que otros estudiantes puedan aprender con ellas.</p>
       <div class="cta">
-        <a class="btn main" href="#formacion">Ver formación</a>
+        <a class="btn main" href="#ejercicios">Ver ejercicios</a>
         <a class="btn" href="https://github.com/Pousa34" target="_blank" rel="noopener">GitHub</a>
       </div>
       <div class="stats">
@@ -143,7 +144,47 @@ nav ul a:hover{color:var(--ink);background:var(--card)}
 </section>
 
 <style>
-#formacion{background:var(--bg2)}
+.tabs{display:flex;gap:8px;margin-bottom:24px;flex-wrap:wrap}
+.tabs button{min-height:44px;padding:0 20px;border-radius:99px;border:1px solid var(--line);background:transparent;color:var(--soft);font:600 15px Inter,sans-serif;cursor:pointer}
+.tabs button[aria-pressed=true]{background:var(--teal);border-color:var(--teal);color:#032421}
+.mod{border:1px solid var(--line);border-radius:16px;background:var(--card);margin-bottom:12px;overflow:hidden}
+.mod summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:14px;padding:18px 20px;min-height:56px}
+.mod summary::-webkit-details-marker{display:none}
+.mod summary b{flex:none;font:700 15px "Space Grotesk",sans-serif;color:var(--teal);width:64px}
+.mod summary span{flex:1;font-weight:600}
+.mod summary em{font-style:normal;color:var(--soft);font-size:14px}
+.mod summary::after{content:"+";font:500 24px Inter,sans-serif;color:var(--teal);transition:transform .2s}
+.mod[open] summary::after{transform:rotate(45deg)}
+.ex{padding:0 20px 16px}
+.ex h4{margin:18px 0 6px;font:700 15px "Space Grotesk",sans-serif;color:var(--hot)}
+.ex ul{list-style:none;margin:0;padding:0}
+.ex li{border-top:1px solid var(--line)}
+.bar{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;margin-bottom:24px}
+.bar .tabs{margin:0}
+#buscar{flex:1 1 260px;max-width:420px;min-height:46px;padding:0 16px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:16px Inter,sans-serif}
+#buscar:focus{outline:2px solid var(--teal)}
+.ex a{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 4px;text-decoration:none;min-height:48px}
+.ex a:hover span{color:var(--green)}
+.ex a i{font-style:normal;font-size:13px;color:var(--green);background:rgba(70,227,143,.1);padding:4px 10px;border-radius:99px;flex:none}
+.ex p{margin:0;padding:14px 4px;color:var(--soft);border-top:1px solid var(--line)}
+</style>
+<section id="ejercicios">
+  <div class="wrap">
+    <h2>Ejercicios</h2>
+    <p class="lead"><b id="nej"></b> prácticas en PDF, ordenadas por curso, módulo y tema. Pulsa una para abrirla en Google Drive.</p>
+    <div class="bar">
+      <div class="tabs" role="group" aria-label="Elegir curso">
+        <button data-c="0" aria-pressed="true">1º curso</button>
+        <button data-c="1" aria-pressed="false">2º curso</button>
+      </div>
+      <input id="buscar" type="search" placeholder="Buscar ejercicio: LDAP, bash, Clonezilla…" aria-label="Buscar ejercicio">
+    </div>
+    <div id="mods"></div>
+  </div>
+</section>
+
+<style>
+#ejercicios{background:var(--bg2)}
 .years{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px}
 .yr{border-radius:20px;padding:28px;background:var(--card);border:1px solid var(--line)}
 .yr header{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin-bottom:18px}
@@ -181,6 +222,702 @@ const habilidades = [
   { area: "Web y datos", items: ["HTML, CSS y JavaScript", "Markdown, XML y JSON", "Bases de datos y SQL"] },
 ];
 
+// ====== TUS EJERCICIOS (solo PDF, enlazados a Google Drive) ======
+// Formato: MÓDULO: [ ["Tema", [ ["Nombre", "ID del archivo en Drive"], ... ]], ... ]
+const ejercicios = {
+ "FUHA": [
+  [
+   "Tema 1",
+   [
+    [
+     "1. Exercico compendio xeral",
+     "1Rc0n2sshEUN_WrfoXwcgmCKIuV5nKPru"
+    ],
+    [
+     "14 16 Resumo",
+     "15GouPIPiv3CufYRoJDM9-bIHUxu24fzC"
+    ],
+    [
+     "19 tema1B",
+     "18hsSIli4Xc8QGiD8OZ8U3Vac3GvGepKP"
+    ]
+   ]
+  ],
+  [
+   "Tema 2",
+   [
+    [
+     "200.presuposto3equipos",
+     "1UjqCP1KdIG5wHBpuPUoZYJngfvp79gKT"
+    ],
+    [
+     "210. I+D",
+     "1DiTWN8evmy7meZ-M7yI4QjS9uat-XJ7_"
+    ],
+    [
+     "220.Analisis placa base",
+     "17ktk5Td0q2AxMpKmox8Tl5ayb8isfqPh"
+    ],
+    [
+     "222.TarefaPCequilibradoActual",
+     "1mPFnTvsTqclWdgMSb53N5Y_Bo92ZNbsB"
+    ]
+   ]
+  ],
+  [
+   "Tema 3",
+   [
+    [
+     "31.Multiparticiones",
+     "1BX89qVI26xRc9v17LfisCRHmoGn0NPp_"
+    ],
+    [
+     "32.Install webmin",
+     "1DkHeYHlf0DRn34V3G3vZCJ-RhrVpkk43"
+    ],
+    [
+     "33.Office Z VIR",
+     "1428gG2RZIXoCyKGuxOUsD0ihP0NW_N5A"
+    ],
+    [
+     "34.CMS BIS",
+     "1HGyvCkDpQnTqSYzwgIsWFkFzy3A8zG63"
+    ]
+   ]
+  ],
+  [
+   "Tema 4",
+   [
+    [
+     "40.bash shell",
+     "1FfqcXSIGvlUXJnilulQRo1Wo93iOkt9t"
+    ],
+    [
+     "41.Clonezilla",
+     "1PQGqskif1IxvgH1tzI9jM-OlidQicQ7F"
+    ],
+    [
+     "42.Clonación Ghost Sysprep",
+     "1R_uLfGy2EKLilCuVf9zDWd-Ra2zHsyPp"
+    ],
+    [
+     "43 Recuperación ante catastrofes",
+     "1PruAQzWSYM6-i9TnBA50gH7n7onAKPlY"
+    ],
+    [
+     "44.Repaso de fichero de respuesta",
+     "1nWF8YrJki7dk5PJDuO3idjFNxauzhuk8"
+    ],
+    [
+     "45.IARSO 01 23 4BIS",
+     "1Q8CFI4GtOBo4qEPzJ_2HILhZg8ap-aIb"
+    ],
+    [
+     "46.DAMSO 0123",
+     "1j9nZ7zPxdfURsT6v0TmTvpwrIL8rc_Ip"
+    ]
+   ]
+  ],
+  [
+   "Tema 5",
+   [
+    [
+     "50 Equipo Nicho",
+     "10RNiPDFSrKVfcl2fgdvnRVTtpBh5BAkM"
+    ],
+    [
+     "51 Ampliación equipo",
+     "1dmK4fZtyTABiYgufySNYAVuQ0EYgPxce"
+    ],
+    [
+     "52 Ampliación minicpd",
+     "1WxELZAEIDTLfyccSwkvb7TbhxrGuqCX0"
+    ],
+    [
+     "53 Ampliación miniCPD",
+     "1QC5vVf6iVuPrmu6jTwWr-2AlB2yCSviW"
+    ],
+    [
+     "55.IARSO4 56bis",
+     "18CmgjpARKQ94EyW-weFaiAmjanErJb9n"
+    ],
+    [
+     "55.IARSO4 56bis 6.1.4.MiCPD",
+     "1HgnU-i4qK_AFgo7xPq28_XM4tAG3EucN"
+    ],
+    [
+     "55.IARSO4 56bis 6.1.4.MiCPD rep",
+     "12KeXN101Pzy-m4zK3PSb9C1LCqxfoc1i"
+    ],
+    [
+     "56.4 6DamsoBIS",
+     "1dxm9fvacKwzyTqbowD9qWbO5B_mvSRwX"
+    ],
+    [
+     "56.4 6DamsoBIS 6.1.4.MiCPD",
+     "1_OfyXlWE7u_cMhj9XEi7WaxWnwgso4Kc"
+    ]
+   ]
+  ],
+  [
+   "Tema 6",
+   [
+    [
+     "6.1.4. MiCPD",
+     "1qKWMaP0sdFmLbj6JxLfFs_GrdqjO4Tmz"
+    ],
+    [
+     "6.1.7 cuestionario test riesgos",
+     "12hntS18LOefDNAtdNNxYQmy2N-YE2VnH"
+    ],
+    [
+     "6.9.1 EJERCICIOS ALUMNOS INSTALACION CONFIGURACION Y MANTENIMIENTO",
+     "1Z66zQqff5BWWp9tiA8jg7IHVCurS4DFS"
+    ]
+   ]
+  ]
+ ],
+ "ISO": [
+  [
+   "Tema 1",
+   [
+    [
+     "104 Resumenes Sistemas SI SO",
+     "1RXMJ3WQ6tkH-MWD3NyIx2YqH51xdNqSV"
+    ],
+    [
+     "105 3.9 Cuestionario",
+     "1s3ROiQ0QJLLtYWP5R0AHevVAO7u8gHMy"
+    ],
+    [
+     "108 109",
+     "1ZnuN4b8UblTdGVMFdzhHd0sOhu4P6JVc"
+    ],
+    [
+     "112 Resumen Código Linux",
+     "1OLMjBeDctsKE-g4HCsmwTox8pvtiGP_P"
+    ],
+    [
+     "113. Cuestionario linux",
+     "1iIN-J_IcDdP0E-y8mUTTEYnjuxhRmPIA"
+    ],
+    [
+     "141. Instalación ubuntu18",
+     "1gFmtcMh-PBOwJwsNMR7p86Oj2XDAAVwW"
+    ],
+    [
+     "141.Instalación MS-DOS",
+     "1aqda352ooPQ-wyJlyEOsCQRJ5_x1D5ST"
+    ],
+    [
+     "141.Instalación Windows XP",
+     "1FPUjiiBcXegSljWepx5k9CpUbpOooMC7"
+    ],
+    [
+     "142. CBox1",
+     "1slR60asaATD68kYeDYXsEeOqcaJ2AyxS"
+    ],
+    [
+     "142.Comandos DOS internos, externos y palabras reservadas",
+     "12Kjmxu7v30YQWrAn2XI6FpoZ1OUmK9-i"
+    ],
+    [
+     "143. additions y copiado",
+     "1S_rnUxwCo69AbZEa-7Fu-uR10ceS_SSy"
+    ],
+    [
+     "165. W2K3",
+     "1QTJZJkGc8KZwE2POFw96me3fez1BuI97"
+    ],
+    [
+     "167. W7",
+     "1jGnXE_6sfq_rH4fLvOGrfsMY1Z0TXN-C"
+    ],
+    [
+     "168. Win8.1",
+     "1Ql5MpHhGE4yB7yE-3JLjN5N_RJ5qm4Im"
+    ],
+    [
+     "170 Destatendida XP",
+     "1mIEE1x9idsWgGmHp0UgTiXVgAsQnDRfc"
+    ],
+    [
+     "172. W2K3 desatendida",
+     "1cnxJHU8mHVSM-XYzItiCNPzEK1HSsoMF"
+    ],
+    [
+     "180. W2K8",
+     "13X2_fS3TI54q3VN2DyoUSsFTjnTo0zdh"
+    ],
+    [
+     "181 WS12",
+     "13gj0VK_7xHQIJYAIJQP8GaqezRNIjiTk"
+    ],
+    [
+     "182.xilgaro1",
+     "1yW5CdUDyk9oUmnYUErKzuRjO6E9zaxtc"
+    ],
+    [
+     "Resumen T1 ISO",
+     "1Az6tg-3h-i8Sp8xcoJgrW4RA7dZhO6kF"
+    ],
+    [
+     "Vaca moo",
+     "1a98vjTEcWudhW9DW7_ycXOmylCKbgN27"
+    ]
+   ]
+  ],
+  [
+   "Tema 2",
+   [
+    [
+     "2.0bash",
+     "1ydQ4Q8lN2z8QmSYaih_VZVwpmnIqKC47"
+    ],
+    [
+     "20. CVBOX2",
+     "1X_4ySszonUUjDeIj5mWNLqaeQ1BUHre_"
+    ],
+    [
+     "21. desatendida w7",
+     "1_KbjEskverOP3M2BxAkTBUJTlgz-hrta"
+    ],
+    [
+     "22.desatendida windows 2008",
+     "1eL5PvacMhvQMPxlI37RPVGfFHiLZU_ct"
+    ],
+    [
+     "23 ServiDir456",
+     "1t4N9ZnRMCF8CrYmugku2PRGT3lMuwyLP"
+    ],
+    [
+     "200UserGuiBat",
+     "16Fxdyp7rQH_WtA-YkHPu4rZi-egYFJBr"
+    ],
+    [
+     "201.Net",
+     "1ndlqdLY99tp_TXTD3f9kWfQfd5-rZVce"
+    ],
+    [
+     "202.TCP-IP",
+     "1ZMnmQJiycCsZjnZUx5vaL1gpXIG8V3Ke"
+    ],
+    [
+     "203.NETSH",
+     "1gFc6v_djknQchFu8LItESWNlDnn7KsA4"
+    ],
+    [
+     "204.CARPEM",
+     "1-qJQCJtbYXETRx1YtmWlV0Jyer1bhzuG"
+    ],
+    [
+     "205. PERMISOS",
+     "1p3jN6xyjSFxr3zN9Ii92UDHjwe75IohS"
+    ],
+    [
+     "206.PERFIS",
+     "1Z-08_UZuIXRzjBgYxfYhH1x-x-7F9-Vj"
+    ],
+    [
+     "209.DIRECTIVAS",
+     "1fns83HyNvi-S6_VYDiK-1sioxM2VXtSY"
+    ],
+    [
+     "220.Cuotas",
+     "1RaHfwTAvqfPlwwpQU4JU8nn5Y1Jelx9h"
+    ],
+    [
+     "260.ShellScript",
+     "1wn26uY0nYHjvs9j9ir26khEyvWX13q0J"
+    ],
+    [
+     "282.xilgaro2",
+     "1S5J8wQGYy_a0ucH-JqK6T3K_iKUDIIg9"
+    ]
+   ]
+  ],
+  [
+   "Tema 3",
+   [
+    [
+     "3.0 Bash",
+     "1edt9-p_2lePFsVS1LGFlxfeKyy60uY0-"
+    ],
+    [
+     "3A.WS2012 e 3A.W8.1",
+     "1TMePNGOoo2qAotqlfUVINFEgaLAHBt7Q"
+    ],
+    [
+     "30.CVBox",
+     "1pLfdv1cuLGU0eCoz8zdceWeUKM9_Zs_f"
+    ],
+    [
+     "31.platega I",
+     "1hwHljx8FUjEWm0FkCztsSxx1Cr-Hrza_"
+    ],
+    [
+     "32.cifra encripta",
+     "17JEkAR95lgIjenHPMb2216mpW5jGwtN1"
+    ],
+    [
+     "33.Repaso servidir",
+     "1CT1LoYka9WRsKLUnEx1R2lycCzcfm_-p"
+    ],
+    [
+     "330-370.practicas con discos basicos",
+     "1dHGCovBR5aa3DVHzn910tIezls9SpfEw"
+    ],
+    [
+     "345. scripts",
+     "1WKpZZDpnvcI2p2-TnrAPLZmaXhNTzdHA"
+    ],
+    [
+     "382.xilgaro3",
+     "1ZAxuxlX6_mROhhg7QtlyzUXQgZcZkHU6"
+    ],
+    [
+     "TeoriaT3",
+     "1qSUO5sysTULQjyObAu5q_npTG9qNdVmX"
+    ]
+   ]
+  ],
+  [
+   "Tema 4",
+   [
+    [
+     "4LDAP AD",
+     "1hV8qx03as-WheOMYrrO8kt5GAvdAWIIM"
+    ],
+    [
+     "40.CVBOX4",
+     "1ZlhCVTGC1mwRNeF2agrkDCG_wWzhTlwV"
+    ],
+    [
+     "41.platega II",
+     "1UQvI9Knfj0q0k--Eiz82SD3di1ydg1a3"
+    ],
+    [
+     "42.Obxetos LDAP",
+     "1ZZgxLlHcIR8tbfuZR7FiwcOQQsAZIjpC"
+    ],
+    [
+     "43.89.servicios directorio",
+     "1uzf4U_jbxNZyjmQEvMkhAt9Ov5mij8AC"
+    ],
+    [
+     "44.Powershell introduccion",
+     "1-ldIIlTQU8YbfI9icCRRkYbVNfHfCiNU"
+    ],
+    [
+     "45.Powershell Script",
+     "16lqlNSUlQCbwLvHzVzY_Qr8uUT_D0mfS"
+    ],
+    [
+     "46.Roles (FSMO)",
+     "1UQVrWixgnVTDVsUE4LiiOA-h4IRy2tl4"
+    ],
+    [
+     "47.WS2008 1 4",
+     "1H61b_HBsQDzu8XtR5uNxhWCyPuPl5Fkz"
+    ],
+    [
+     "48.xilgaro1234",
+     "1nGarKyM3J97o7RXsjLZxsvvnhvis07uF"
+    ]
+   ]
+  ],
+  [
+   "Tema 5",
+   [
+    [
+     "50.CVBOX5",
+     "11B3wD9C3-8JH2dlHZS61-Kt5BuJw99H8"
+    ],
+    [
+     "51.platega I-II-III",
+     "1NTIt0lTkiOIH8uCiwTZzCIaU-qqQnrcW"
+    ],
+    [
+     "52.Instala colegio corregido",
+     "1gjsrLKq-_1Our35ybY1sp8AdZKmwtEcG"
+    ],
+    [
+     "53-10 17Servicios directorio",
+     "1Cg6W1QdqNcEoeddr4uHaYQ3-8a_wf6Ru"
+    ],
+    [
+     "54.powerschell guións scripts",
+     "1nb6LKB9mLahkwUTmJfPTOnFW_fG_rhkP"
+    ],
+    [
+     "58.Ferramentas utils",
+     "1h8aZ_6QqcA46uGuoqc1yOZwdP-86rMws"
+    ],
+    [
+     "505.Perfís móviles",
+     "1Q-gYzyd_d_cvO3LXdviwv1I4Wy18n61v"
+    ],
+    [
+     "580.xilgaro5",
+     "1uE5MLscO5ALsJlMtS9o-X-TcDLyKk6_A"
+    ]
+   ]
+  ],
+  [
+   "Tema 5B",
+   [
+    [
+     "5B 61.platega I-II-III-IV",
+     "1NLkmtPyDhnEwxYsGr8gC5SQB667wAqMK"
+    ],
+    [
+     "5B 62.sustituir",
+     "1gjzaiWsWzpQ-YU_PDXUGWcIKVFdQUTrU"
+    ],
+    [
+     "5B 63.18DirectivasServicioDeDirectorio",
+     "1EcPDPMHk2AzrXoy4gpI_PT1Vx7bzPjZ7"
+    ],
+    [
+     "5B 64.Xulac",
+     "11cJX-WhQtWvaUD-hwkUd3E35asN47aT3"
+    ],
+    [
+     "5B 65.Directivas",
+     "1_3QnAfCqtCsDV_g74VtrkJI4W-sCHusv"
+    ],
+    [
+     "5B 66.juansa",
+     "1W-Mbxrv9DvACJc_tH3-UGZCx8E-yRd_I"
+    ],
+    [
+     "5B 67.xilgaro6",
+     "1WEOf3b-pkPCzRN8QkrrGHgzXJ85t2qfu"
+    ],
+    [
+     "5B 68.DS",
+     "18fpWWgiDYp0HNV7hKjIBHuzMyGlEGsE0"
+    ],
+    [
+     "5B 69.migra",
+     "18cvvUdebW_55FCG9fVAKuW6uZpMp5fFN"
+    ]
+   ]
+  ],
+  [
+   "Tema 6",
+   [
+    [
+     "670.platega5 I V",
+     "1H7csSfufs7WMh1g1_kMOCgrt7_zQtyTd"
+    ],
+    [
+     "671.60Bat Cmd Rundll Reg",
+     "16csOqs9TpO3ToB1onNy3VAseUu2MJvlW"
+    ],
+    [
+     "672 utilidades monitorizar red",
+     "1_lnvk3FFKput3Jvbc1LTuaeA3d8agnjm"
+    ],
+    [
+     "673 21-22DirectivasServicioDeDirectorio",
+     "1x3m_vlvDgfZBeXYcHkXDlmFQFRUgGEpO"
+    ],
+    [
+     "674.69 Directivas powershell reg sc",
+     "1DC_Hp2v5I4AW0iwmwLYQ-f7AcHKDLzch"
+    ],
+    [
+     "675.76 77 700 WSH Utilidades VBs cmd bat reg sc",
+     "1-adopaAyewL7Jg-pxr0t9L8u6z2JLn_u"
+    ],
+    [
+     "678.LDIFDE VBS",
+     "12wz2ZiH9TYxPAm4FPCrXjUTUgmgdpGOz"
+    ],
+    [
+     "679.123 Windows 2019 CORE, rexitro e protocolo SMNP",
+     "1-5a-9gSee61DQ0gYW1G3o_v4WPmeTCZG"
+    ]
+   ]
+  ],
+  [
+   "Tema 7",
+   [
+    [
+     "71.Auditpol",
+     "1MxIS-KuD2ptXnJJh7lCoqcv3nUWtVWLe"
+    ],
+    [
+     "72.PlanAuditoria",
+     "1GfBiC9H5PIjG1ZW9qiMcfQdmtKzCs5jK"
+    ],
+    [
+     "73.PlanAuditoria II BIS",
+     "1zIuvZhu1m9yTzM0VwMwTPLmvIn5ppv9x"
+    ],
+    [
+     "74. Windows Server 2022 core",
+     "1Bahh9r4Y-jDpyAEDa1goehXnf9cN0Uv1"
+    ]
+   ]
+  ],
+  [
+   "Tema 8",
+   [
+    [
+     "80.Comprobaciones",
+     "1Xn8sBvqvZXbJcakohFQ_rfeHCvooiNHS"
+    ],
+    [
+     "81.ReparaSistemas",
+     "1jT0BQcziyqlb8u0XRIWJ2jOJDDzBfYS5"
+    ],
+    [
+     "82.WSUS Apt-cacher mirror",
+     "12vOlO77UNOgigdY280o2XW0C5ouecb4H"
+    ],
+    [
+     "83.TerminalesRemotos",
+     "1nMvDtQaFe5JlhXpg2cCmAdLxU-97X_Xt"
+    ]
+   ]
+  ]
+ ],
+ "ASO": [
+  [
+   "Tema 1",
+   [
+    [
+     "11-17 linguaxes scripts",
+     "18Ps1rtJ5s37jDAXBCb56RFHsW9Ff2nNv"
+    ],
+    [
+     "19.importacion platega V",
+     "11bZDrpsr8V-Yhhglv5dewR7RU9D7s3pc"
+    ],
+    [
+     "191 traballo LDAP",
+     "1Updmgjo0-U6Jv26YjNHJUnSj7pjCHnCE"
+    ],
+    [
+     "192 Resumo LDAP",
+     "1bjyUOLk_AiuQnPqyewtcp-X_JMmUohsn"
+    ],
+    [
+     "193.ldapSMB3 SMB4AD",
+     "11SKaHQ49syob9wY4wDE2NSnSAWbStBT9"
+    ],
+    [
+     "195.presentar 4 test DAYPO-LDAP",
+     "1vzZ77zMNyOj-EW6eWz7MtJH7sFSwVAdT"
+    ]
+   ]
+  ],
+  [
+   "Tema 2",
+   [
+    [
+     "21.Gestores de arranque,errores de dependecias e de importacion MVBOX",
+     "1cReToZB7BBRAs8OfzTOgR8Cr1r4QUnTZ"
+    ],
+    [
+     "24.shell avanzada, procesos e fios",
+     "1a5WyWw_A76_YXdG0AkwN-_pyF1sUc-KS"
+    ],
+    [
+     "26.Virtualizacion do sistema de archivos",
+     "1tv8SB5Oae2Tq9hfDuCW0f0TiHrOSncRt"
+    ],
+    [
+     "27 subdirectorios Linux",
+     "1NEe9x7buQOxy-n5sO0Mm5ORx0zDPcqhH"
+    ],
+    [
+     "29.Platega IV V, NFS, cuotas e samba3",
+     "1POWiLXBAoMrVB3-hZc9b0d_Fu8BYl4gG"
+    ]
+   ]
+  ],
+  [
+   "Tema 3",
+   [
+    [
+     "3.0.automatizacion e demos avanzados",
+     "1kK1uS4I9B_ie893hT-VdFfxzF5IoGqK8"
+    ],
+    [
+     "3.1.cron rsync",
+     "13fuDTFiYrdL7IQn_sKhculQW_IFcvmT7"
+    ],
+    [
+     "3.2 Realizar soluciones acceso a datos",
+     "1dt6YwROgWcsJVxCRK3k4EZLAI7g32UpX"
+    ],
+    [
+     "3.3.Configuracion conexion ligtdm",
+     "1emoAFmJk9w7kigGp3oiF1w8uyNmO_b5e"
+    ],
+    [
+     "3.4 samba4 e RSAT en debian11",
+     "1f6dHW1MmY-D4JGXwbruoRrIPUD-2ydHD"
+    ],
+    [
+     "certificado webmin",
+     "1W98aM6Ob1FqKkRUAA2BzOqLRVj6gPacF"
+    ]
+   ]
+  ],
+  [
+   "Tema 4",
+   [
+    [
+     "4.0 LDB",
+     "1P86pE5SFStOVnbFTTQGBwx3stdat9g4U"
+    ],
+    [
+     "4.1 ferramentas utils",
+     "11J8dbYiUtXNmNNtNB-XuKD_vt2TrRI4s"
+    ],
+    [
+     "4.2 desafio opcional samba bis",
+     "1yMEiz22fTpHo0X1IdFfLMnoQ5RBW5EIy"
+    ],
+    [
+     "4.3 Desafio Kerberos con samba4",
+     "1kWXc6Qbgzx2rB6scrMnsNs2FfY34TH1o"
+    ]
+   ]
+  ],
+  [
+   "Tema 5",
+   [
+    [
+     "5.0.LP LPD-LPR filters",
+     "1fv3OQ4IKNdNv1I8EuNBu2JVln7OBUQbb"
+    ],
+    [
+     "5.1.Utils Manager Objects Domain",
+     "1PSWWksflwak9sfz5GB3H1O5cO-IDelv0"
+    ],
+    [
+     "instalación macOS",
+     "10kz-TwsQ2PptvKDfPSoOvc154EL1HC44"
+    ]
+   ]
+  ],
+  [
+   "Tema 6",
+   [
+    [
+     "6.1. IntegracionRHEL CentOS Smb4",
+     "1ley0BasxhkvqypoCyRmDMRAENnEDX96F"
+    ]
+   ]
+  ]
+ ]
+};
+
 const cursos = [
   { n: "1º curso", estado: "Completado", ok: true, mods: [
     ["ISO", "Implantación de sistemas operativos"],
@@ -203,6 +940,28 @@ const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">"
 const $ = id => document.getElementById(id);
 
 $("skills").innerHTML = habilidades.map(h => `<div class="sk"><h3>${esc(h.area)}</h3><ul>${h.items.map(i => `<li>${esc(i)}</li>`).join("")}</ul></div>`).join("");
+
+const drive = id => "https://drive.google.com/file/d/" + id + "/view";
+let cursoSel = 0;
+function pintarMods() {
+  const q = $("buscar").value.trim().toLowerCase();
+  const mods = cursos[cursoSel].mods.filter(([sig]) => ejercicios[sig]);
+  const html = mods.map(([sig, nom]) => {
+    const temas = ejercicios[sig].map(([t, l]) => [t, l.filter(([n]) => !q || n.toLowerCase().includes(q) || nom.toLowerCase().includes(q) || sig.toLowerCase().includes(q))]).filter(([, l]) => l.length);
+    const n = temas.reduce((a, [, l]) => a + l.length, 0);
+    if (!n) return "";
+    return `<details class="mod"${q ? " open" : ""}><summary><b>${esc(sig)}</b><span>${esc(nom)}</span><em>${n} PDF</em></summary>
+      <div class="ex">${temas.map(([t, l]) => `<h4>${esc(t)}</h4><ul>${l.map(([nm, id]) => `<li><a href="${drive(esc(id))}" target="_blank" rel="noopener"><span>${esc(nm)}</span><i>PDF →</i></a></li>`).join("")}</ul>`).join("")}</div></details>`;
+  }).join("");
+  $("mods").innerHTML = html || `<p class="lead">${q ? "No hay ejercicios que coincidan con la búsqueda." : "Los ejercicios de este curso llegan pronto."}</p>`;
+}
+document.querySelectorAll(".tabs button").forEach(b => b.addEventListener("click", () => {
+  document.querySelectorAll(".tabs button").forEach(x => x.setAttribute("aria-pressed", x === b));
+  cursoSel = +b.dataset.c; pintarMods();
+}));
+$("buscar").addEventListener("input", pintarMods);
+pintarMods();
+$("nej").textContent = Object.values(ejercicios).reduce((a, m) => a + m.reduce((b, [, l]) => b + l.length, 0), 0);
 
 $("years").innerHTML = cursos.map(c => `
   <div class="yr"><header><h3>${esc(c.n)}</h3><span class="st ${c.ok ? "ok" : "now"}">${esc(c.estado)}</span></header>
